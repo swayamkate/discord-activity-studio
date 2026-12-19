@@ -16,12 +16,13 @@
 
       <nav class="nav">
         <button class="nav-btn active" data-tab="editor">Activity Editor</button>
+        <button class="nav-btn" data-tab="library">Preset Library</button>
         <button class="nav-btn" data-tab="settings">App Settings</button>
       </nav>
 
       <div class="sidebar-section">
         <div class="section-header">
-          <span>Presets</span>
+          <span>My Presets</span>
           <button id="btn-new-preset" class="icon-btn" title="New Preset">+</button>
         </div>
         <div id="preset-list" class="preset-list"></div>
@@ -56,8 +57,23 @@
                 <input id="preset-name" type="text" placeholder="e.g. Coding Session" required />
               </div>
               <div class="field">
+                <label for="preset-category">Category</label>
+                <select id="preset-category" class="full-select">
+                  <option value="Common">Common</option>
+                  <option value="Trending">Trending</option>
+                  <option value="Coding">Coding</option>
+                  <option value="Nonchalant">Nonchalant</option>
+                  <option value="Gaming">Gaming</option>
+                  <option value="Music & Study">Music &amp; Study</option>
+                  <option value="Custom">Custom</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row single">
+              <div class="field">
                 <label for="client-id">Discord Application (Client) ID</label>
-                <input id="client-id" type="text" placeholder="Paste ID from Developer Portal" required />
+                <input id="client-id" type="text" placeholder="Paste ID from Discord Developer Portal" required />
               </div>
             </div>
 
@@ -146,6 +162,19 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- Preset Library Tab -->
+      <section id="tab-library" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h1>Preset Library</h1>
+            <p class="subtitle">Pick a ready-made vibe — Common, Trending, Coding, Nonchalant, Gaming, or Study.</p>
+          </div>
+        </div>
+
+        <div id="category-pills" class="category-pills"></div>
+        <div id="library-grid" class="library-grid"></div>
       </section>
 
       <!-- Settings Tab -->
@@ -257,6 +286,7 @@
     </main>
   </div>
 
+  <script src="presetLibrary.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

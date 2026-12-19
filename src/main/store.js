@@ -17,7 +17,7 @@ const DEFAULT_CONFIG = {
       idleThresholdMin: 10
     },
     presence: {
-      activePresetId: 'default-preset',
+      activePresetId: 'preset-coding',
       resetTimerOnSwitch: true
     },
     app: {
@@ -27,8 +27,9 @@ const DEFAULT_CONFIG = {
   },
   presets: [
     {
-      id: 'default-preset',
+      id: 'preset-coding',
       name: 'Coding Session',
+      category: 'Coding',
       clientId: '',
       details: 'Building something cool',
       state: 'In the zone',
@@ -39,6 +40,57 @@ const DEFAULT_CONFIG = {
       showElapsedTime: true,
       button1Label: 'GitHub',
       button1Url: 'https://github.com',
+      button2Label: '',
+      button2Url: ''
+    },
+    {
+      id: 'preset-common',
+      name: 'Chilling',
+      category: 'Common',
+      clientId: '',
+      details: 'Hanging out on PC',
+      state: 'DMs open',
+      largeImageKey: '',
+      largeImageText: 'Chilling',
+      smallImageKey: '',
+      smallImageText: '',
+      showElapsedTime: true,
+      button1Label: '',
+      button1Url: '',
+      button2Label: '',
+      button2Url: ''
+    },
+    {
+      id: 'preset-trending',
+      name: 'Locked In',
+      category: 'Trending',
+      clientId: '',
+      details: 'Zero distractions',
+      state: 'Grinding silently',
+      largeImageKey: '',
+      largeImageText: 'Locked In',
+      smallImageKey: '',
+      smallImageText: '',
+      showElapsedTime: true,
+      button1Label: '',
+      button1Url: '',
+      button2Label: '',
+      button2Url: ''
+    },
+    {
+      id: 'preset-nonchalant',
+      name: 'unbothered.',
+      category: 'Nonchalant',
+      clientId: '',
+      details: 'just existing',
+      state: 'do not disturb',
+      largeImageKey: '',
+      largeImageText: '...',
+      smallImageKey: '',
+      smallImageText: '',
+      showElapsedTime: false,
+      button1Label: '',
+      button1Url: '',
       button2Label: '',
       button2Url: ''
     }
