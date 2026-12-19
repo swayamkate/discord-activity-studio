@@ -1,20 +1,10 @@
 let state = {
   settings: null,
   presets: [],
-  selectedPresetId: null,
-  libraryCategory: 'All'
+  selectedPresetId: null
 };
 
 const el = (id) => document.getElementById(id);
-
-function switchTab(tabName) {
-  document.querySelectorAll('.nav-btn').forEach((b) => {
-    b.classList.toggle('active', b.dataset.tab === tabName);
-  });
-  document.querySelectorAll('.tab-panel').forEach((p) => {
-    p.classList.toggle('active', p.id === `tab-${tabName}`);
-  });
-}
 
 function applyTheme(theme) {
   if (theme === 'system') {
@@ -36,19 +26,11 @@ function getSelectedPreset() {
   return state.presets.find((p) => p.id === state.selectedPresetId) || state.presets[0];
 }
 
-function getActiveClientId() {
-  const fromInput = el('client-id')?.value.trim();
-  if (fromInput) return fromInput;
-  const withId = state.presets.find((p) => p.clientId && p.clientId.trim());
-  return withId ? withId.clientId.trim() : '';
-}
-
 function readFormPreset() {
   const existing = getSelectedPreset();
   return {
     id: existing ? existing.id : `preset-${Date.now()}`,
     name: el('preset-name').value.trim() || 'Untitled Preset',
-    category: el('preset-category').value || 'Custom',
     clientId: el('client-id').value.trim(),
     details: el('details').value,
     state: el('state').value,
@@ -109,7 +91,6 @@ function loadPresetIntoForm(preset) {
   if (!preset) return;
   state.selectedPresetId = preset.id;
   el('preset-name').value = preset.name || '';
-  el('preset-category').value = preset.category || 'Custom';
   el('client-id').value = preset.clientId || '';
   el('details').value = preset.details || '';
   el('state').value = preset.state || '';
@@ -132,126 +113,10 @@ function renderPresetList() {
   state.presets.forEach((preset) => {
     const item = document.createElement('div');
     item.className = `preset-item ${preset.id === state.selectedPresetId ? 'active' : ''}`;
-
-    const nameSpan = document.createElement('span');
-    nameSpan.textContent = preset.name;
-    nameSpan.style.overflow = 'hidden';
-    nameSpan.style.textOverflow = 'ellipsis';
-
-    const badge = document.createElement('span');
-    badge.className = 'preset-cat-dot';
-    badge.textContent = preset.category || 'Custom';
-
-    item.appendChild(nameSpan);
-    item.appendChild(badge);
-    item.addEventListener('click', () => {
-      loadPresetIntoForm(preset);
-      switchTab('editor');
-    });
+    item.textContent = preset.name;
+    item.addEventListener('click', () => loadPresetIntoForm(preset));
     list.appendChild(item);
   });
-}
-
-function renderLibrary() {
-  const pillsContainer = el('category-pills');
-  const grid = el('library-grid');
-  const categories = window.PRESET_CATEGORIES || ['All'];
-  const items = window.PRESET_LIBRARY || [];
-
-  pillsContainer.innerHTML = '';
-  categories.forEach((cat) => {
-    const btn = document.createElement('button');
-    btn.className = `pill-btn ${state.libraryCategory === cat ? 'active' : ''}`;
-    btn.textContent = cat;
-    btn.addEventListener('click', () => {
-      state.libraryCategory = cat;
-      renderLibrary();
-    });
-    pillsContainer.appendChild(btn);
-  });
-
-  const filtered = state.libraryCategory === 'All'
-    ? items
-    : items.filter((item) => item.category === state.libraryCategory);
-
-  grid.innerHTML = '';
-  filtered.forEach((template) => {
-    const card = document.createElement('div');
-    card.className = 'lib-card';
-
-    const top = document.createElement('div');
-    top.className = 'lib-card-top';
-
-    const title = document.createElement('div');
-    title.className = 'lib-card-title';
-    title.textContent = template.name;
-
-    const badge = document.createElement('span');
-    badge.className = 'lib-badge';
-    badge.textContent = template.category;
-
-    top.appendChild(title);
-    top.appendChild(badge);
-
-    const meta = document.createElement('div');
-    meta.className = 'lib-meta';
-    meta.textContent = [template.details, template.state].filter(Boolean).join(' • ');
-
-    const actions = document.createElement('div');
-    actions.className = 'lib-actions';
-
-    const addBtn = document.createElement('button');
-    addBtn.className = 'btn secondary';
-    addBtn.textContent = '+ Save';
-    addBtn.addEventListener('click', async () => {
-      const created = buildPresetFromTemplate(template);
-      state.presets = await window.activityAPI.savePreset(created);
-      renderPresetList();
-      addBtn.textContent = 'Saved!';
-      setTimeout(() => { addBtn.textContent = '+ Save'; }, 1200);
-    });
-
-    const useBtn = document.createElement('button');
-    useBtn.className = 'btn primary';
-    useBtn.textContent = 'Use Now';
-    useBtn.addEventListener('click', async () => {
-      const created = buildPresetFromTemplate(template);
-      state.presets = await window.activityAPI.savePreset(created);
-      loadPresetIntoForm(created);
-      switchTab('editor');
-      if (created.clientId) {
-        await window.activityAPI.connectRpc(created);
-      }
-    });
-
-    actions.appendChild(addBtn);
-    actions.appendChild(useBtn);
-
-    card.appendChild(top);
-    card.appendChild(meta);
-    card.appendChild(actions);
-    grid.appendChild(card);
-  });
-}
-
-function buildPresetFromTemplate(template) {
-  return {
-    id: `preset-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-    name: template.name,
-    category: template.category || 'Common',
-    clientId: getActiveClientId(),
-    details: template.details || '',
-    state: template.state || '',
-    largeImageKey: template.largeImageKey || '',
-    largeImageText: template.largeImageText || template.name,
-    smallImageKey: template.smallImageKey || '',
-    smallImageText: template.smallImageText || '',
-    showElapsedTime: template.showElapsedTime !== false,
-    button1Label: template.button1Label || '',
-    button1Url: template.button1Url || '',
-    button2Label: template.button2Label || '',
-    button2Url: template.button2Url || ''
-  };
 }
 
 function loadSettingsIntoUi(settings) {
@@ -302,20 +167,25 @@ async function init() {
   loadSettingsIntoUi(state.settings);
   loadPresetIntoForm(active);
   renderStatus(config.status);
-  renderLibrary();
 
+  // Navigation tabs
   document.querySelectorAll('.nav-btn').forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      el(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
   });
 
+  // Live preview updates
   el('activity-form').addEventListener('input', updatePreview);
 
   el('btn-new-preset').addEventListener('click', async () => {
     const fresh = {
       id: `preset-${Date.now()}`,
       name: `Preset ${state.presets.length + 1}`,
-      category: 'Custom',
-      clientId: getActiveClientId(),
+      clientId: el('client-id').value.trim(),
       details: '',
       state: '',
       largeImageKey: '',
@@ -330,7 +200,6 @@ async function init() {
     };
     state.presets = await window.activityAPI.savePreset(fresh);
     loadPresetIntoForm(fresh);
-    switchTab('editor');
   });
 
   el('btn-save-preset').addEventListener('click', async () => {
@@ -363,6 +232,7 @@ async function init() {
     window.activityAPI.openExternal('https://discord.com/developers/applications');
   });
 
+  // Settings listeners
   [
     'set-launch-on-boot',
     'set-start-minimized',
