@@ -1,28 +1,28 @@
-// Replace the placeholder addresses below with your real crypto wallet addresses.
+// Crypto donation wallet addresses
 window.CRYPTO_WALLETS = [
   {
     name: 'Bitcoin (BTC)',
     symbol: 'BTC',
     network: 'Bitcoin',
-    address: 'YOUR_BTC_ADDRESS_HERE'
+    address: 'bc1qjjsuexxw597mgyzvtvzvs0jrg34mavqye2r83q'
   },
   {
-    name: 'Ethereum / USDT / USDC',
-    symbol: 'ETH',
-    network: 'ERC-20 / Base / Arbitrum',
-    address: 'YOUR_ETH_ADDRESS_HERE'
+    name: 'Ethereum Classic (ETC) / EVM',
+    symbol: 'ETC',
+    network: 'ETC / ERC-20',
+    address: '0x4c17B90083D18579E2727ff3CEaB07545816d645'
   },
   {
     name: 'Solana (SOL)',
     symbol: 'SOL',
     network: 'Solana',
-    address: 'YOUR_SOL_ADDRESS_HERE'
+    address: 'HrXwTE53B8L1UkT1j4FLC9WedAcdTexGvK1k5y5JkJwe'
   },
   {
     name: 'Litecoin (LTC)',
     symbol: 'LTC',
     network: 'Litecoin',
-    address: 'YOUR_LTC_ADDRESS_HERE'
+    address: 'ltc1qf2pgk750m6r8nmjgjxljah88fygvds3q5hqugp'
   }
 ];
 
