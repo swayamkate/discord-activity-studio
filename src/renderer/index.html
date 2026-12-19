@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discord Activity Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="dark">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <span>Activity Studio</span>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="editor">Activity Editor</button>
+        <button class="nav-btn" data-tab="settings">App Settings</button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-header">
+          <span>Presets</span>
+          <button id="btn-new-preset" class="icon-btn" title="New Preset">+</button>
+        </div>
+        <div id="preset-list" class="preset-list"></div>
+      </div>
+
+      <div class="status-box" id="status-box">
+        <span class="status-indicator" id="status-dot"></span>
+        <span id="status-text">Disconnected</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- Editor Tab -->
+      <section id="tab-editor" class="tab-panel active">
+        <div class="panel-header">
+          <div>
+            <h1>Custom Discord Activity</h1>
+            <p class="subtitle">Configure your Rich Presence details and preview them live.</p>
+          </div>
+          <div class="header-actions">
+            <button id="btn-save-preset" class="btn secondary">Save Preset</button>
+            <button id="btn-disconnect" class="btn danger">Disconnect</button>
+            <button id="btn-connect" class="btn primary">Connect &amp; Apply</button>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <form id="activity-form" class="card form-card">
+            <div class="field-row">
+              <div class="field">
+                <label for="preset-name">Preset Name</label>
+                <input id="preset-name" type="text" placeholder="e.g. Coding Session" required />
+              </div>
+              <div class="field">
+                <label for="client-id">Discord Application (Client) ID</label>
+                <input id="client-id" type="text" placeholder="Paste ID from Developer Portal" required />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="details">Details (Line 1)</label>
+                <input id="details" type="text" maxlength="128" placeholder="Building an open-source app" />
+              </div>
+              <div class="field">
+                <label for="state">State (Line 2)</label>
+                <input id="state" type="text" maxlength="128" placeholder="Working on v1.0" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="large-image-key">Large Image URL or Asset Key</label>
+                <input id="large-image-key" type="text" placeholder="https://... or asset_key" />
+              </div>
+              <div class="field">
+                <label for="large-image-text">Large Image Tooltip</label>
+                <input id="large-image-text" type="text" maxlength="128" placeholder="Hover tooltip text" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="small-image-key">Small Image URL or Asset Key</label>
+                <input id="small-image-key" type="text" placeholder="https://... or badge_key" />
+              </div>
+              <div class="field">
+                <label for="small-image-text">Small Image Tooltip</label>
+                <input id="small-image-text" type="text" maxlength="128" placeholder="Hover tooltip text" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="button1-label">Button 1 Label</label>
+                <input id="button1-label" type="text" maxlength="32" placeholder="GitHub Repo" />
+              </div>
+              <div class="field">
+                <label for="button1-url">Button 1 URL</label>
+                <input id="button1-url" type="url" placeholder="https://github.com/..." />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="button2-label">Button 2 Label</label>
+                <input id="button2-label" type="text" maxlength="32" placeholder="Website" />
+              </div>
+              <div class="field">
+                <label for="button2-url">Button 2 URL</label>
+                <input id="button2-url" type="url" placeholder="https://example.com" />
+              </div>
+            </div>
+
+            <div class="toggle-row inline-toggle">
+              <label for="show-elapsed">Show elapsed timer ("00:01 elapsed")</label>
+              <input id="show-elapsed" type="checkbox" checked />
+            </div>
+
+            <div class="form-footer">
+              <button type="button" id="btn-delete-preset" class="btn ghost-danger">Delete Preset</button>
+              <a href="#" id="link-dev-portal" class="helper-link">Open Discord Developer Portal</a>
+            </div>
+          </form>
+
+          <div class="preview-column">
+            <div class="discord-card">
+              <div class="discord-card-label">PLAYING A GAME</div>
+              <div class="discord-card-body">
+                <div class="discord-art">
+                  <div id="preview-large-img" class="large-img-placeholder">APP</div>
+                  <div id="preview-small-img" class="small-img-badge hidden"></div>
+                </div>
+                <div class="discord-meta">
+                  <div id="preview-title" class="discord-title">Coding Session</div>
+                  <div id="preview-details" class="discord-line">Building something cool</div>
+                  <div id="preview-state" class="discord-line">In the zone</div>
+                  <div id="preview-timer" class="discord-timer">00:01 elapsed</div>
+                </div>
+              </div>
+              <div id="preview-buttons" class="discord-buttons"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Tab -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h1>App Settings</h1>
+            <p class="subtitle">Control startup behavior, system tray, auto-reconnect, and backups.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card">
+            <h2>Startup &amp; System Tray</h2>
+            <div class="toggle-row">
+              <div>
+                <strong>Launch on system startup</strong>
+                <p>Start Discord Activity Studio automatically when your PC boots.</p>
+              </div>
+              <input type="checkbox" id="set-launch-on-boot" />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>Start minimized to tray</strong>
+                <p>Boot silently into the system tray without opening the main window.</p>
+              </div>
+              <input type="checkbox" id="set-start-minimized" />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>Minimize to tray on close</strong>
+                <p>Clicking the close button keeps your Discord activity running in the background.</p>
+              </div>
+              <input type="checkbox" id="set-minimize-on-close" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Connection &amp; Automation</h2>
+            <div class="toggle-row">
+              <div>
+                <strong>Auto-connect on launch</strong>
+                <p>Immediately apply your last active preset when the app starts.</p>
+              </div>
+              <input type="checkbox" id="set-auto-connect" />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>Auto-reconnect to Discord</strong>
+                <p>Automatically reconnect if Discord opens later or restarts.</p>
+              </div>
+              <input type="checkbox" id="set-auto-reconnect" />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>Reconnect interval (seconds)</strong>
+                <p>How often to retry when Discord is not detected.</p>
+              </div>
+              <input type="number" id="set-reconnect-interval" min="5" max="120" class="num-input" />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>Pause activity when PC is idle</strong>
+                <p>Clear your Discord status automatically while you are AFK.</p>
+              </div>
+              <input type="checkbox" id="set-pause-idle" />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>Idle threshold (minutes)</strong>
+                <p>Minutes of inactivity before pausing Rich Presence.</p>
+              </div>
+              <input type="number" id="set-idle-threshold" min="1" max="120" class="num-input" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Presence &amp; Appearance</h2>
+            <div class="toggle-row">
+              <div>
+                <strong>Reset elapsed timer on preset switch</strong>
+                <p>Restart the timer at 00:00 whenever you switch presets.</p>
+              </div>
+              <input type="checkbox" id="set-reset-timer" />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>Theme</strong>
+                <p>Choose Dark, Light, or match your operating system.</p>
+              </div>
+              <select id="set-theme" class="select-input">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+                <option value="system">System</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Backup &amp; Sharing</h2>
+            <p class="muted-note">Export your presets to a JSON file to back them up or move them to another PC.</p>
+            <div class="backup-actions">
+              <button id="btn-export" class="btn secondary">Export Presets (.json)</button>
+              <button id="btn-import" class="btn secondary">Import Presets (.json)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
