@@ -20,13 +20,19 @@ class RpcManager {
         connected: this.connected,
         pausedByIdle: this.pausedByIdle,
         state,
-        message
+        message,
+        activePresetId: this.currentPreset ? this.currentPreset.id : null,
+        activePresetName: this.currentPreset ? this.currentPreset.name : null
       });
     }
   }
 
   buildActivityPayload(preset, resetTimer) {
-    const activity = {};
+    const allowedTypes = [0, 2, 3, 5];
+    const parsedType = Number(preset.activityType);
+    const activity = {
+      type: allowedTypes.includes(parsedType) ? parsedType : 0
+    };
 
     if (preset.details && preset.details.trim()) {
       activity.details = preset.details.trim().slice(0, 128);
@@ -46,7 +52,13 @@ class RpcManager {
         activity.smallImageText = preset.smallImageText.trim().slice(0, 128);
       }
     }
-    if (preset.showElapsedTime) {
+
+    const endMins = Number(preset.endTimestampMinutes) || 0;
+    if (endMins > 0) {
+      const now = Date.now();
+      activity.startTimestamp = now;
+      activity.endTimestamp = now + endMins * 60 * 1000;
+    } else if (preset.showElapsedTime) {
       if (resetTimer || !this.sessionStartTimestamp) {
         this.sessionStartTimestamp = Date.now();
       }
@@ -54,13 +66,13 @@ class RpcManager {
     }
 
     const buttons = [];
-    if (preset.button1Label && preset.button1Url && /^https?:\/\//i.test(preset.button1Url.trim())) {
+    if (preset.button1Label && preset.button1Url && /^https:\/\//i.test(preset.button1Url.trim())) {
       buttons.push({
         label: preset.button1Label.trim().slice(0, 32),
         url: preset.button1Url.trim()
       });
     }
-    if (preset.button2Label && preset.button2Url && /^https?:\/\//i.test(preset.button2Url.trim())) {
+    if (preset.button2Label && preset.button2Url && /^https:\/\//i.test(preset.button2Url.trim())) {
       buttons.push({
         label: preset.button2Label.trim().slice(0, 32),
         url: preset.button2Url.trim()
@@ -111,7 +123,7 @@ class RpcManager {
         try {
           const payload = this.buildActivityPayload(this.currentPreset, false);
           await this.client.user?.setActivity(payload);
-          this.emitStatus('connected', 'Resumed activity');
+          this.emitStatus('connected', `Active: ${this.currentPreset.name}`);
         } catch (err) {
           console.error('Idle resume setActivity error:', err);
         }
@@ -183,10 +195,13 @@ class RpcManager {
 
   handleError(err, settings) {
     this.connected = false;
-    const message = err && err.message ? err.message : 'Could not connect to Discord. Is Discord open?';
-    this.emitStatus('error', message);
+    const rawMsg = err && err.message ? err.message : '';
+    const friendly = /ENOENT|ECONNREFUSED|Could not connect/i.test(rawMsg)
+      ? 'Discord Desktop app was not detected. Open Discord and try again.'
+      : (rawMsg || 'Could not connect to Discord. Is Discord open?');
+    this.emitStatus('error', friendly);
     this.scheduleReconnect(settings);
-    return { ok: false, error: message };
+    return { ok: false, error: friendly };
   }
 
   scheduleReconnect(settings) {
